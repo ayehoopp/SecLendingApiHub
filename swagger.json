@@ -1,0 +1,2407 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "SecLending API Hub",
+    "description": "External Securities Lending API Hub - routes messages between HOOPP and counterparties (BNY, SEB, etc.)",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/Admin/messages": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/Admin/stats": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/open-borrow-orders": {
+      "post": {
+        "tags": [
+          "OpenOrder"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOrderRequest"
+              },
+              "examples": {
+                "HOOPP BORROW from SEB (CAVA)": {
+                  "summary": "HOOPP BORROW from SEB (CAVA)",
+                  "description": "Borrower submits opening order for 5400 shares of CAVA",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T10:00:00.000"
+                    },
+                    "data": {
+                      "lenderEntityId": "SEB",
+                      "lenderParentId": "SEB",
+                      "borrowerEntityId": "HOOPP",
+                      "borrowerParentId": "HOOPP",
+                      "securityIdentifiers": [
+                        {
+                          "idType": "ISIN",
+                          "idValue": "US14894J1016"
+                        },
+                        {
+                          "idType": "TICKER",
+                          "idValue": "CAVA"
+                        },
+                        {
+                          "idType": "CUSIP",
+                          "idValue": "148929102"
+                        },
+                        {
+                          "idType": "SEDOL",
+                          "idValue": "BNTJ4K8"
+                        }
+                      ],
+                      "country": "US",
+                      "transactionType": "BORROW",
+                      "quantity": 5400,
+                      "loanRate": 1.875,
+                      "collateralType": "NON-CASH",
+                      "collateralCurrency": "USD",
+                      "loanSettlementDate": "2026-06-20",
+                      "collateralSettlementDate": "2026-06-20",
+                      "settlementType": "DVP",
+                      "loanPrice": 100,
+                      "securityPrice": 96.27,
+                      "loanValue": 540000,
+                      "allowCounterOffer": true,
+                      "orderExpiryUtc": "2026-06-19T10:15:00.000"
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOrderRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "OpenOrder"
+        ],
+        "parameters": [
+          {
+            "name": "callerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "SEB"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "submitted"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "OpenOrder"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDecisionRequest"
+              },
+              "examples": {
+                "SEB accepts order": {
+                  "summary": "SEB accepts order",
+                  "description": "Counterparty accepts the submitted order",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T10:10:00.000"
+                    },
+                    "data": {
+                      "callerEntityId": "SEB",
+                      "orderDecisions": [
+                        {
+                          "correlationId": "(paste the correlationId from the order ack)",
+                          "decision": "Accept"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDecisionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/position-requests": {
+      "post": {
+        "tags": [
+          "Position"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionRequest"
+              },
+              "examples": {
+                "HOOPP requests positions from SEB": {
+                  "summary": "HOOPP requests positions from SEB",
+                  "description": "Request bilateral position snapshot as of today",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T13:00:00.000"
+                    },
+                    "data": {
+                      "requesterEntityId": "HOOPP",
+                      "requesterParentId": "HOOPP",
+                      "responderEntityId": "SEB",
+                      "responderParentId": "SEB",
+                      "positionDate": "2026-06-19",
+                      "includeSettledOnly": true
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Position"
+        ],
+        "parameters": [
+          {
+            "name": "callerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "SEB"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "new"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/positions": {
+      "post": {
+        "tags": [
+          "Position"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionResponse"
+              },
+              "examples": {
+                "SEB responds with positions": {
+                  "summary": "SEB responds with positions",
+                  "description": "Counterparty sends borrow and lend position snapshot",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T13:30:00.000"
+                    },
+                    "data": {
+                      "responderEntityId": "SEB",
+                      "responderParentId": "SEB",
+                      "correlationId": "(paste the correlationId from the position-request ack)",
+                      "positionDate": "2026-06-19",
+                      "borrowPositions": [
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US14894J1016"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "CAVA"
+                            },
+                            {
+                              "idType": "CUSIP",
+                              "idValue": "148929102"
+                            },
+                            {
+                              "idType": "SEDOL",
+                              "idValue": "BNTJ4K8"
+                            }
+                          ],
+                          "securityDescription": "CAVA GROUP INC",
+                          "country": "US",
+                          "settlementType": "DVP",
+                          "originalTradeDate": "2026-04-22",
+                          "loanRate": 1.875,
+                          "loanPrice": 100,
+                          "quantity": 4200,
+                          "originalQuantity": 5400,
+                          "securityPrice": 215.6,
+                          "loanValue": 420000,
+                          "marketValue": 905520
+                        }
+                      ],
+                      "lendPositions": [
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US1468691023"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "CVNA"
+                            },
+                            {
+                              "idType": "CUSIP",
+                              "idValue": "146869102"
+                            },
+                            {
+                              "idType": "SEDOL",
+                              "idValue": "BD5FRM7"
+                            }
+                          ],
+                          "securityDescription": "CARVANA CO",
+                          "country": "US",
+                          "settlementType": "FOP",
+                          "originalTradeDate": "2026-04-22",
+                          "loanRate": 0.375,
+                          "quantity": 7100,
+                          "originalQuantity": 7100,
+                          "securityPrice": 405.3,
+                          "loanValue": 2877630,
+                          "marketValue": 2877630
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionResponse"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionResponse"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Position"
+        ],
+        "parameters": [
+          {
+            "name": "callerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "HOOPP"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "responded"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/push-lists": {
+      "post": {
+        "tags": [
+          "PushLists"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushListRequest"
+              },
+              "examples": {
+                "HOOPP → SEB (5 securities)": {
+                  "summary": "HOOPP pushes 5 availabilities to SEB",
+                  "description": "Sample push list with Equity, Fixed Income, and ETF lines. Click 'Try it out' then 'Execute' to POST.",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-18T14:00:00.000"
+                    },
+                    "data": {
+                      "lenderEntityId": "HOOPP",
+                      "lenderParentId": "HOOPP",
+                      "borrowerEntityId": "SEB",
+                      "borrowerParentId": "SEB",
+                      "inventoryDate": "2026-06-18",
+                      "inventoryExpiryTimeUtc": "2026-06-18T22:00:00.000",
+                      "availabilities": [
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "CA7800871021"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "RY"
+                            }
+                          ],
+                          "securityDescription": "ROYAL BANK OF CANADA",
+                          "country": "CA",
+                          "currency": "CAD",
+                          "assetClass": "Equity",
+                          "availableQuantity": 75000,
+                          "marketPrice": 158.25,
+                          "marketValue": 11868750,
+                          "feeRate": 0.35,
+                          "collateralType": "CASH"
+                        },
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US0378331005"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "AAPL"
+                            }
+                          ],
+                          "securityDescription": "APPLE INC",
+                          "country": "US",
+                          "currency": "USD",
+                          "assetClass": "Equity",
+                          "availableQuantity": 20000,
+                          "marketPrice": 245.8,
+                          "marketValue": 4916000,
+                          "feeRate": 0.5,
+                          "collateralType": "CASH"
+                        },
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "CA135087K528"
+                            }
+                          ],
+                          "securityDescription": "GOVT OF CANADA 2.5% 2030-06-01",
+                          "country": "CA",
+                          "currency": "CAD",
+                          "assetClass": "Fixed Income",
+                          "availableQuantity": 10000000,
+                          "marketPrice": 98.75,
+                          "marketValue": 9875000,
+                          "feeRate": 0.1,
+                          "collateralType": "NON-CASH"
+                        },
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "CA46434G1090"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "XIU"
+                            }
+                          ],
+                          "securityDescription": "ISHARES S&P/TSX 60 INDEX ETF",
+                          "country": "CA",
+                          "currency": "CAD",
+                          "assetClass": "ETF",
+                          "availableQuantity": 150000,
+                          "marketPrice": 35.6,
+                          "marketValue": 5340000,
+                          "feeRate": 0.2,
+                          "collateralType": "CASH"
+                        },
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "CA29250N1050"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "ENB"
+                            }
+                          ],
+                          "securityDescription": "ENBRIDGE INC",
+                          "country": "CA",
+                          "currency": "CAD",
+                          "assetClass": "Equity",
+                          "availableQuantity": 60000,
+                          "marketPrice": 56.9,
+                          "marketValue": 3414000,
+                          "feeRate": 0.3,
+                          "collateralType": "NON-CASH"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushListRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "PushLists"
+        ],
+        "parameters": [
+          {
+            "name": "borrowerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "HOOPP"
+            }
+          },
+          {
+            "name": "lenderEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushListGetResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/recalls": {
+      "post": {
+        "tags": [
+          "Recall"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallRequest"
+              },
+              "examples": {
+                "HOOPP recalls from SEB (CAVA)": {
+                  "summary": "HOOPP recalls from SEB (CAVA)",
+                  "description": "Lender recalls 5000 shares of CAVA for portfolio rebalance",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T11:00:00.000"
+                    },
+                    "data": {
+                      "lenderEntityId": "HOOPP",
+                      "lenderParentId": "HOOPP",
+                      "borrowerEntityId": "SEB",
+                      "borrowerParentId": "SEB",
+                      "securityIdentifiers": [
+                        {
+                          "idType": "ISIN",
+                          "idValue": "US14894J1016"
+                        },
+                        {
+                          "idType": "TICKER",
+                          "idValue": "CAVA"
+                        },
+                        {
+                          "idType": "CUSIP",
+                          "idValue": "148929102"
+                        },
+                        {
+                          "idType": "SEDOL",
+                          "idValue": "BNTJ4K8"
+                        }
+                      ],
+                      "country": "US",
+                      "transactionType": "RECALL",
+                      "quantity": 5000,
+                      "outstandingLoanQuantity": 15000,
+                      "orderDate": "2026-06-19",
+                      "settlementDate": "2026-06-20",
+                      "collateralType": "NON-CASH",
+                      "collateralCurrency": "USD",
+                      "settlementType": "FOP",
+                      "securityPrice": 213.45,
+                      "loanValue": 1067250,
+                      "reasonCode": "PORTFOLIO_REBALANCE"
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Recall"
+        ],
+        "parameters": [
+          {
+            "name": "callerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "SEB"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "new"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Recall"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallDecisionRequest"
+              },
+              "examples": {
+                "SEB full return on recall": {
+                  "summary": "SEB full return on recall",
+                  "description": "Borrower agrees to full return of recalled securities",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T11:10:00.000"
+                    },
+                    "data": {
+                      "callerEntityId": "SEB",
+                      "decisions": [
+                        {
+                          "correlationId": "(paste the correlationId from the recall ack)",
+                          "decision": "FullReturn",
+                          "returnQuantity": 5000,
+                          "proposedSettlementDate": "2026-06-20"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallDecisionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/returns": {
+      "post": {
+        "tags": [
+          "Return"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnRequest"
+              },
+              "examples": {
+                "SEB returns to HOOPP (CAVA)": {
+                  "summary": "SEB returns to HOOPP (CAVA)",
+                  "description": "Borrower initiates return of 5000 shares",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T12:00:00.000"
+                    },
+                    "data": {
+                      "borrowerEntityId": "SEB",
+                      "borrowerParentId": "SEB",
+                      "lenderEntityId": "HOOPP",
+                      "lenderParentId": "HOOPP",
+                      "securityIdentifiers": [
+                        {
+                          "idType": "ISIN",
+                          "idValue": "US14894J1016"
+                        },
+                        {
+                          "idType": "TICKER",
+                          "idValue": "CAVA"
+                        },
+                        {
+                          "idType": "CUSIP",
+                          "idValue": "148929102"
+                        },
+                        {
+                          "idType": "SEDOL",
+                          "idValue": "BNTJ4K8"
+                        }
+                      ],
+                      "country": "US",
+                      "transactionType": "RETURN",
+                      "quantity": 5000,
+                      "outstandingLoanQuantity": 15000,
+                      "orderDate": "2026-06-19",
+                      "settlementDate": "2026-06-20",
+                      "collateralType": "NON-CASH",
+                      "collateralCurrency": "USD",
+                      "settlementType": "FOP",
+                      "securityPrice": 213.45,
+                      "loanValue": 1067250,
+                      "reasonCode": "BORROW_COVER"
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Return"
+        ],
+        "parameters": [
+          {
+            "name": "callerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "HOOPP"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "new"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Return"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnDecisionRequest"
+              },
+              "examples": {
+                "HOOPP accepts return": {
+                  "summary": "HOOPP accepts return",
+                  "description": "Lender accepts full return of securities",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T12:10:00.000"
+                    },
+                    "data": {
+                      "callerEntityId": "HOOPP",
+                      "decisions": [
+                        {
+                          "correlationId": "(paste the correlationId from the return ack)",
+                          "decision": "FullReturn"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnDecisionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/request-for-quotes": {
+      "post": {
+        "tags": [
+          "Rfq"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RfqRequest"
+              },
+              "examples": {
+                "HOOPP RFQ to SEB (2 securities)": {
+                  "summary": "HOOPP RFQ to SEB (2 securities)",
+                  "description": "Borrower requests quotes for CAVA and CVNA",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T09:00:00.000"
+                    },
+                    "data": {
+                      "borrowerEntityId": "HOOPP",
+                      "borrowerParentId": "HOOPP",
+                      "lenderEntityId": "SEB",
+                      "lenderParentId": "SEB",
+                      "requestForQuotes": [
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US14894J1016"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "CAVA"
+                            },
+                            {
+                              "idType": "CUSIP",
+                              "idValue": "148929102"
+                            },
+                            {
+                              "idType": "SEDOL",
+                              "idValue": "BNTJ4K8"
+                            }
+                          ],
+                          "country": "US",
+                          "collateralType": "NON-CASH",
+                          "collateralCurrency": "USD",
+                          "bidRate": 50.25,
+                          "bidQuantity": 50000,
+                          "loanSettlementDate": "2026-06-20",
+                          "collateralSettlementDate": "2026-06-20",
+                          "settlementType": "DVP"
+                        },
+                        {
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US1468691023"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "CVNA"
+                            },
+                            {
+                              "idType": "CUSIP",
+                              "idValue": "146869102"
+                            },
+                            {
+                              "idType": "SEDOL",
+                              "idValue": "BD5FRM7"
+                            }
+                          ],
+                          "country": "US",
+                          "collateralType": "NON-CASH",
+                          "collateralCurrency": "USD",
+                          "bidRate": 50.25,
+                          "bidQuantity": 50000,
+                          "loanSettlementDate": "2026-06-20",
+                          "collateralSettlementDate": "2026-06-22",
+                          "settlementType": "FOP"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RfqRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RfqRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Rfq"
+        ],
+        "parameters": [
+          {
+            "name": "lenderEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "SEB"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "new"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/quotes": {
+      "post": {
+        "tags": [
+          "Rfq"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "examples": {
+                "SEB quotes to HOOPP (2 lines)": {
+                  "summary": "SEB quotes to HOOPP (2 lines)",
+                  "description": "Lender responds with offer rates and quantities",
+                  "value": {
+                    "metadata": {
+                      "requestId": "(server auto-generates correlationId here)",
+                      "timeStampUtc": "2026-06-19T09:15:00.000",
+                      "correlationId": "(paste the correlationId from the RFQ ack)"
+                    },
+                    "data": {
+                      "lenderEntityId": "SEB",
+                      "lenderParentId": "SEB",
+                      "borrowerEntityId": "HOOPP",
+                      "borrowerParentId": "HOOPP",
+                      "defaultQuoteExpiryUtc": "2026-06-19T09:30:00.000",
+                      "quotes": [
+                        {
+                          "quoteId": "78c93f89-1831-4261-bd1c-f73be572ac3b",
+                          "securityIdentifiers": [
+                            {
+                              "idType": "ISIN",
+                              "idValue": "US14894J1016"
+                            },
+                            {
+                              "idType": "TICKER",
+                              "idValue": "CAVA"
+                            },
+                            {
+                              "idType": "CUSIP",
+                              "idValue": "148929102"
+                            },
+                            {
+                              "idType": "SEDOL",
+                              "idValue": "BNTJ4K8"
+                            }
+                          ],
+                          "securityPrice": 96.27,
+                          "country": "US",
+                          "collateralType": "NON-CASH",
+                          "collateralCurrency": "USD",
+                          "collateralMargin": 102,
+                          "settlementType": "DVP",
+                          "offerRate": 50.5,
+                          "offerQuantity": 40000,
+                          "quoteCreationTimeUtc": "2026-06-19T09:10:00.000"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Rfq"
+        ],
+        "parameters": [
+          {
+            "name": "borrowerEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "HOOPP"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "processed"
+            }
+          },
+          {
+            "name": "sinceUtc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "SecLendingApiHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AckData": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AckMetadata": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackType": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeStampUtc": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AckResponse": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/AckMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AckData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AvailabilityLine": {
+        "type": "object",
+        "properties": {
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "securityDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "availableQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "marketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "marketValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "feeRate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OpenOrderData": {
+        "type": "object",
+        "properties": {
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "quoteId": {
+            "type": "string",
+            "nullable": true
+          },
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loanRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "loanSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          },
+          "loanPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "securityPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loanValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "allowCounterOffer": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "orderExpiryUtc": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OpenOrderRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OpenOrderData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderDecision": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "counterQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "counterRate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "counterLoanPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderDecisionData": {
+        "type": "object",
+        "properties": {
+          "callerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderDecisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDecision"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderDecisionRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrderDecisionData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PositionLine": {
+        "type": "object",
+        "properties": {
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "securityDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          },
+          "originalTradeDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "loanRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "loanPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "originalQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "securityPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loanValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "marketValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PositionRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PositionRequestData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PositionRequestData": {
+        "type": "object",
+        "properties": {
+          "requesterEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requesterParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "responderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "responderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "positionDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "includeSettledOnly": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PositionResponse": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PositionResponseData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PositionResponseData": {
+        "type": "object",
+        "properties": {
+          "responderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "responderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "positionDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowPositions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionLine"
+            },
+            "nullable": true
+          },
+          "lendPositions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionLine"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PushListData": {
+        "type": "object",
+        "properties": {
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryExpiryTimeUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "availabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityLine"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PushListGetData": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryExpiryTimeUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "availabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidatedAvailabilityLine"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PushListGetResponse": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushListGetData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PushListRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushListData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteData": {
+        "type": "object",
+        "properties": {
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "defaultQuoteExpiryUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteLine": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "nullable": true
+          },
+          "quoteExpiryUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "securityPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralMargin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loanSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          },
+          "offerRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "offerQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quoteCreationTimeUtc": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/QuoteRequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/QuoteData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteRequestMetadata": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeStampUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecallData": {
+        "type": "object",
+        "properties": {
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outstandingLoanQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "orderDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          },
+          "loanPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "securityPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loanValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecallDecision": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "proposedSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecallDecisionData": {
+        "type": "object",
+        "properties": {
+          "callerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecallDecision"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecallDecisionRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecallDecisionData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecallRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecallData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequestMetadata": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeStampUtc": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnData": {
+        "type": "object",
+        "properties": {
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outstandingLoanQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "orderDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          },
+          "loanPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "securityPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loanValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnDecision": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnDecisionData": {
+        "type": "object",
+        "properties": {
+          "callerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnDecision"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnDecisionRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReturnDecisionData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReturnData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RfqData": {
+        "type": "object",
+        "properties": {
+          "borrowerEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "borrowerParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderEntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lenderParentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestForQuotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RfqLine"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RfqLine": {
+        "type": "object",
+        "properties": {
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "bidRate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "bidQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loanSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "collateralSettlementDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RfqRequest": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RfqData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SecurityIdentifier": {
+        "type": "object",
+        "properties": {
+          "idType": {
+            "type": "string",
+            "nullable": true
+          },
+          "idValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ValidatedAvailabilityLine": {
+        "type": "object",
+        "properties": {
+          "securityIdentifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityIdentifier"
+            },
+            "nullable": true
+          },
+          "securityDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "availableQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "marketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "marketValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "feeRate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "collateralType": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "validationTimeUtc": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
